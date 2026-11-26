@@ -1,0 +1,41 @@
+#!/usr/sbin/nft -f
+flush ruleset
+
+table inet soc_filter {
+    set blocked_ips {
+        type ipv4_addr
+        flags timeout
+    }
+
+    set whitelist_ips {
+        type ipv4_addr
+        flags interval
+        elements = { 127.0.0.1, 192.168.56.0/24, 10.10.10.1 }
+    }
+
+    chain input {
+        type filter hook input priority filter; policy accept;
+        iifname "lo" accept
+        iifname "enp0s9" ip saddr != 10.10.10.0/24 counter drop
+        iifname "enp0s8" accept
+        ip saddr @whitelist_ips accept
+        ip saddr @blocked_ips counter drop
+        iifname "enp0s9" ct state new,established queue num 0 bypass
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy accept;
+        iifname "enp0s9" ip saddr != 10.10.10.0/24 counter drop
+        ip saddr @blocked_ips counter drop
+        ip daddr @blocked_ips counter drop
+        iifname "enp0s9" queue num 0 bypass
+        oifname "enp0s9" queue num 0 bypass
+    }
+}
+
+table ip soc_nat {
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        iifname "enp0s9" oifname "enp0s3" masquerade
+    }
+}

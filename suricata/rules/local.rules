@@ -1,0 +1,44 @@
+# =====================================================================
+# SOC-Server Custom Suricata Inline IPS Rules (SID 9000001 - 9000030)
+# Protected Segment: soc-lan ($HOME_NET / 10.10.10.0/24)
+# =====================================================================
+
+# --- Telemetry & Reconnaissance / Stealth Port Scan Mitigation ---
+alert icmp $HOME_NET any -> any any (msg:"SOC-LAB ICMP Echo Request Detected"; itype:8; classtype:icmp-event; sid:9000001; rev:1;)
+drop tcp any any -> $HOME_NET any (msg:"SOC-LAB Nmap Xmas Scan Blocked"; flags:FPU; classtype:attempted-recon; sid:9000002; rev:1;)
+drop tcp any any -> $HOME_NET any (msg:"SOC-LAB Nmap NULL Stealth Scan Blocked"; flags:0; classtype:attempted-recon; sid:9000003; rev:1;)
+drop tcp any any -> $HOME_NET any (msg:"SOC-LAB Nmap FIN Stealth Scan Blocked"; flags:F; classtype:attempted-recon; sid:9000004; rev:1;)
+drop tcp any any -> $HOME_NET any (msg:"SOC-LAB Nmap SYN-FIN Malformed Stealth Scan Blocked"; flags:SF; classtype:attempted-recon; sid:9000005; rev:1;)
+drop tcp any any -> $HOME_NET any (msg:"SOC-LAB Nmap SYN-RST Malformed Stealth Scan Blocked"; flags:SR; classtype:attempted-recon; sid:9000006; rev:1;)
+drop tcp any any -> $HOME_NET any (msg:"SOC-LAB Nmap SYN Stealth Scan Flood Blocked"; flags:S,12; threshold:type both, track by_src, count 15, seconds 5; classtype:network-scan; sid:9000007; rev:1;)
+drop tcp any any -> $HOME_NET any (msg:"SOC-LAB Nmap Maimon FIN-ACK Stealth Scan Blocked"; flags:FA; flow:stateless; ack:0; classtype:attempted-recon; sid:9000008; rev:1;)
+
+# --- Classic Service Exploitation Mitigation (Metasploitable 2 / Lab Targets) ---
+drop tcp any any -> $HOME_NET 21 (msg:"SOC-LAB vsFTPd 2.3.4 Backdoor USER Smiley Trigger Blocked"; flow:to_server,established; content:"USER "; nocase; content:":)"; distance:0; classtype:attempted-admin; sid:9000009; rev:1;)
+drop tcp any any -> $HOME_NET 21 (msg:"SOC-LAB vsFTPd 2.3.4 Backdoor Raw Smiley Payload Blocked"; flow:to_server,established; content:":)"; classtype:attempted-admin; sid:9000010; rev:1;)
+
+# --- HTTP & Web Application Command Injection / RCE Mitigation ---
+drop http any any -> $HOME_NET any (msg:"SOC-LAB HTTP Command Injection cat /etc/passwd Blocked"; flow:to_server,established; content:"/etc/passwd"; nocase; pcre:"/(?:\x3b|\||&&|`|\$\(|%3b|%7c)\s*cat\s+\/etc\/passwd/i"; classtype:web-application-attack; sid:9000011; rev:1;)
+drop tcp any any -> $HOME_NET [80,8080,8180] (msg:"SOC-LAB Raw HTTP Command Injection Semicolon cat /etc/passwd Blocked"; flow:to_server,established; content:"|3b| cat /etc/passwd"; nocase; classtype:web-application-attack; sid:9000012; rev:1;)
+drop tcp any any -> $HOME_NET [80,8080,8180] (msg:"SOC-LAB Raw HTTP Command Injection Pipe id Blocked"; flow:to_server,established; content:"|7c| id"; nocase; classtype:web-application-attack; sid:9000013; rev:1;)
+drop http any any -> $HOME_NET any (msg:"SOC-LAB HTTP Command Injection Shell id Execution Blocked"; flow:to_server,established; pcre:"/(?:\||\x3b|&&|`|\$\(|%7c|%3b)\s*id\b/i"; classtype:web-application-attack; sid:9000014; rev:1;)
+drop http any any -> $HOME_NET any (msg:"SOC-LAB HTTP Directory Traversal /etc/passwd Blocked"; flow:to_server,established; http.uri.raw; content:"../"; classtype:web-application-attack; sid:9000015; rev:1;)
+drop http any any -> $HOME_NET any (msg:"SOC-LAB PHP-CGI Argument Injection CVE-2012-1823 Blocked"; flow:to_server,established; http.uri.raw; content:"-d"; nocase; content:"auto_prepend_file"; distance:0; nocase; classtype:web-application-attack; sid:9000016; rev:1;)
+drop http any any -> $HOME_NET any (msg:"SOC-LAB Shellshock Bash Remote Code Execution Blocked"; flow:to_server,established; content:"() {"; classtype:web-application-attack; sid:9000017; rev:1;)
+
+# --- Lateral Movement & Backdoor Service Exploitation Mitigation ---
+drop tcp any any -> $HOME_NET 6667 (msg:"SOC-LAB UnrealIRCd 3.2.8.1 Backdoor AB Trigger Blocked"; flow:to_server,established; content:"AB|3b|"; depth:3; classtype:trojan-activity; sid:9000018; rev:1;)
+drop tcp any any -> $HOME_NET 3632 (msg:"SOC-LAB Distccd Remote Command Execution Blocked"; flow:to_server,established; content:"DIST00000001"; depth:12; content:"ARGV"; distance:0; classtype:attempted-admin; sid:9000019; rev:1;)
+drop tcp any any -> $HOME_NET [139,445] (msg:"SOC-LAB Samba Username Map Script Command Injection Blocked"; flow:to_server,established; content:"/=`"; classtype:attempted-admin; sid:9000020; rev:1;)
+
+# --- Extended Metasploitable 2 Services & Brute-Force Protection (SID 9000021 - 9000030) ---
+drop tcp any any -> $HOME_NET 1524 (msg:"SOC-LAB Ingreslock Root Backdoor Shell Command Blocked"; flow:to_server,established; pcre:"/(?:id|whoami|uname|\/bin\/sh|\/bin\/bash|\/etc\/shadow)\b/i"; classtype:attempted-admin; sid:9000021; rev:1;)
+drop http any any -> $HOME_NET [80,8080,8180] (msg:"SOC-LAB Apache Tomcat Manager WAR Upload Attempt Blocked"; flow:to_server,established; http.method; content:"PUT"; http.uri.raw; content:"/manager/"; nocase; classtype:web-application-attack; sid:9000022; rev:1;)
+drop tcp any any -> $HOME_NET 1099 (msg:"SOC-LAB Java RMI Registry Remote Class Loading Exploit Blocked"; flow:to_server,established; content:"|4a 52 4d 49|"; depth:4; content:"java.lang.Runtime"; distance:0; classtype:attempted-admin; sid:9000023; rev:1;)
+drop tcp any any -> $HOME_NET 5432 (msg:"SOC-LAB PostgreSQL COPY FROM PROGRAM Command Execution Blocked"; flow:to_server,established; content:"COPY "; nocase; content:"FROM PROGRAM"; distance:0; nocase; classtype:attempted-admin; sid:9000024; rev:1;)
+drop tcp any any -> $HOME_NET 3306 (msg:"SOC-LAB MySQL INTO OUTFILE Webshell Write Attempt Blocked"; flow:to_server,established; content:"INTO OUTFILE"; nocase; classtype:attempted-admin; sid:9000025; rev:1;)
+drop tcp any any -> $HOME_NET 5900 (msg:"SOC-LAB VNC Authentication Brute-Force Flood Blocked"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 10, seconds 30; classtype:attempted-admin; sid:9000026; rev:1;)
+drop tcp any any -> $HOME_NET 21 (msg:"SOC-LAB FTP USER Authentication Brute-Force Flood Blocked"; flow:to_server,established; content:"USER "; depth:5; nocase; threshold:type both, track by_src, count 10, seconds 30; classtype:suspicious-login; sid:9000027; rev:1;)
+drop tcp any any -> $HOME_NET 22 (msg:"SOC-LAB SSH Handshake Brute-Force Flood Blocked"; flow:to_server,established; content:"SSH-2.0-"; depth:8; threshold:type both, track by_src, count 10, seconds 30; classtype:suspicious-login; sid:9000028; rev:1;)
+drop tcp any any -> $HOME_NET 8787 (msg:"SOC-LAB Ruby DRb Remote Code Execution Payload Blocked"; flow:to_server,established; content:"instance_eval"; nocase; classtype:attempted-admin; sid:9000029; rev:1;)
+drop http any any -> $HOME_NET [80,8080,8180] (msg:"SOC-LAB Apache Tomcat Manager Unauthorized Access Probe"; flow:to_server,established; http.uri.raw; content:"/manager/html"; nocase; classtype:web-application-activity; sid:9000030; rev:1;)

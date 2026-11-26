@@ -1,0 +1,20 @@
+[Unit]
+Description=SOC-Server Daily Executive & Forensic Threat Report Generator
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=indra
+Group=indra
+WorkingDirectory=/home/indra/SOC-Server
+ExecStart=/home/indra/SOC-Server/.venv/bin/python -B /home/indra/SOC-Server/scripts/soc_report.py --hours 24 --archive-dir /home/indra/SOC-Server/logs/reports
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/indra/SOC-Server/logs
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=soc-report
+

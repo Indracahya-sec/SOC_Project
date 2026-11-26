@@ -1,0 +1,44 @@
+{
+  "sensor": "soc-honeypot",
+  "bind_host": "10.10.10.1",
+  "log_file": "/var/log/soc-honeypot/honeypot.json",
+  "read_timeout_seconds": 3.0,
+  "write_timeout_seconds": 3.0,
+  "max_payload_bytes": 512,
+  "max_preview_chars": 256,
+  "max_concurrent_connections": 128,
+  "max_concurrent_per_ip": 8,
+  "rate_limit_window_seconds": 10.0,
+  "rate_limit_max_events_per_ip": 20,
+  "max_tracked_ips": 4096,
+  "services": [
+    {
+      "name": "ftp",
+      "port": 2121,
+      "mode": "banner_first",
+      "banner": "220 (vsFTPd 2.3.4)\r\n",
+      "post_response": "530 Login incorrect.\r\n"
+    },
+    {
+      "name": "ssh",
+      "port": 2222,
+      "mode": "banner_first",
+      "banner": "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.6\r\n",
+      "post_response": ""
+    },
+    {
+      "name": "telnet",
+      "port": 2323,
+      "mode": "banner_first",
+      "banner": "\r\nDebian GNU/Linux 12\r\nsoc-internal login: ",
+      "post_response": "\r\nPassword: "
+    },
+    {
+      "name": "http-admin",
+      "port": 8080,
+      "mode": "request_first",
+      "banner": "",
+      "post_response": "HTTP/1.1 200 OK\r\nServer: Apache/2.4.52 (Ubuntu)\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Internal Admin Portal</title></head><body><h1>SOC Internal Administration</h1><form method=\"POST\" action=\"/admin/login\"><label>Username: <input name=\"username\" type=\"text\"></label><br><label>Password: <input name=\"password\" type=\"password\"></label><br><button type=\"submit\">Sign In</button></form></body></html>\r\n"
+    }
+  ]
+}

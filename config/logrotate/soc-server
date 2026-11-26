@@ -1,0 +1,29 @@
+# SOC-Server Log Rotation Policy
+# Both honeypot/listener.py and engine/notifier.py write atomically in append
+# mode per event, and engine/watcher.py tracks inode changes, making standard
+# 'create' rotation completely safe without service restarts.
+
+/var/log/soc-honeypot/honeypot.json {
+    su indra indra
+    daily
+    maxsize 25M
+    rotate 7
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0644 indra indra
+}
+
+/home/indra/SOC-Server/logs/active_defense_audit.jsonl {
+    su indra indra
+    daily
+    maxsize 25M
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0644 indra indra
+}
+

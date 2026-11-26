@@ -1,0 +1,13 @@
+<!-- SOC-Server Custom Wazuh Decoders -->
+<!-- Parses structured non-JSON operational syslog messages from SOC scripts -->
+
+<decoder name="soc-operational">
+  <program_name>^soc-emergency$|^soc-admin$</program_name>
+</decoder>
+
+<decoder name="soc-operational-fields">
+  <parent>soc-operational</parent>
+  <regex type="pcre2">action=(\S+)\s+actor=(\S+)\s+target=(\S+)</regex>
+  <order>soc_action, srcuser, extra_data</order>
+</decoder>
+

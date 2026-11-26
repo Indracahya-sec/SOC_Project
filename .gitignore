@@ -1,0 +1,67 @@
+# =====================================================================
+# AI Agents, Coding Assistants, & IDE Configurations
+# =====================================================================
+AGENT.md
+AGENTS.md
+GEMINI.md
+CLAUDE.md
+CURSOR.md
+.agent/
+.agents/
+_agent/
+_agents/
+.gemini/
+.antigravity/
+.claude/
+.cursor/
+.windsurf/
+.aider*
+.vscode/
+.idea/
+*.sublime-*
+
+# =====================================================================
+# Operating System, Hypervisor, & Editor Artifacts
+# =====================================================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+.directory
+.Trash-*
+*~
+*.swp
+*.swo
+*.bak
+*.orig
+.nfs*
+
+# =====================================================================
+# Python Virtual Environments, Caches, & Bytecode
+# =====================================================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# =====================================================================
+# Runtime Telemetry, Forensic Logs, Local Drafts, & Credentials
+# =====================================================================
+logs/*.jsonl
+logs/*.jsonl.*
+logs/*.gz
+logs/reports/
+!logs/.gitkeep
+docs/LAPORAN_*.md
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.tar
+*passwords*

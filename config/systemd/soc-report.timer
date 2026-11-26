@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily timer for SOC-Server Executive Threat Report
+
+[Timer]
+OnCalendar=*-*-* 00:05:00 UTC
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target
+

@@ -1,0 +1,36 @@
+[Unit]
+Description=SOC-Server Active Defense Engine (Real-Time Wazuh to nftables Mitigation)
+After=network-online.target nftables.service wazuh-manager.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=indra
+Group=indra
+SupplementaryGroups=wazuh
+WorkingDirectory=/home/indra/SOC-Server
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ExecStart=/home/indra/SOC-Server/.venv/bin/python -B -m engine.main
+Restart=on-failure
+RestartSec=3
+
+# Least-privilege kernel capability for nftables set manipulation without root
+AmbientCapabilities=CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/home/indra/SOC-Server/logs
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LockPersonality=true
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=soc-engine
+
+[Install]
+WantedBy=multi-user.target
+

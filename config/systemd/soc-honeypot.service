@@ -1,0 +1,34 @@
+[Unit]
+Description=SOC-Server Deception Layer (Asyncio Multi-Port Honeypot on 10.10.10.1)
+After=network-online.target systemd-networkd.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=indra
+Group=indra
+WorkingDirectory=/home/indra/SOC-Server
+ExecStart=/usr/bin/python3 -B /home/indra/SOC-Server/honeypot/listener.py --config /home/indra/SOC-Server/honeypot/config/honeypot.json
+Restart=on-failure
+RestartSec=3
+
+# Least-privilege hardening (all decoy ports are unprivileged >1024)
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/log/soc-honeypot
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+LockPersonality=true
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=soc-honeypot
+
+[Install]
+WantedBy=multi-user.target
